@@ -23,6 +23,59 @@ pub fn eql(self: *const Reference, other: *const Reference) bool {
         self.module == other.module);
 }
 
+pub fn match(self: *const Reference, other: *const Reference) std.math.Order {
+    if (self.module != other.module)
+        return if (@backingInt(self.module) > @backingInt(other.module)) .gt else .lt;
+    if (self.book != other.book)
+        return if (@backingInt(self.book) > @backingInt(other.book)) .gt else .lt;
+    if (self.chapter == 0 and other.chapter > 0) return .eq;
+    if (other.chapter == 0 and self.chapter > 0) return .eq;
+    if (self.chapter != other.chapter) return if (self.chapter > other.chapter) .gt else .lt;
+    if (self.verse == 0 and other.verse > 0) return .eq;
+    if (other.verse == 0 and self.verse > 0) return .eq;
+    if (self.verse != other.verse) return if (self.verse > other.verse) .gt else .lt;
+    if (self.word == 0 and other.word > 0) return .eq;
+    if (other.word == 0 and self.word > 0) return .eq;
+    if (self.word != other.word) return if (self.word > other.word) .gt else .lt;
+    return .eq;
+}
+
+test match {
+    try expectEqual(.lt, match(
+        &.{ .module = .byzantine, .book = .john, .chapter = 1, .verse = 3 },
+        &.{ .module = .byzantine, .book = .john, .chapter = 1, .verse = 4 },
+    ));
+    try expectEqual(.gt, match(
+        &.{ .module = .byzantine, .book = .john, .chapter = 1, .verse = 4 },
+        &.{ .module = .byzantine, .book = .john, .chapter = 1, .verse = 3 },
+    ));
+    try expectEqual(.eq, match(
+        &.{ .module = .byzantine, .book = .john, .chapter = 1, .verse = 3 },
+        &.{ .module = .byzantine, .book = .john, .chapter = 1, .verse = 3 },
+    ));
+
+    try expectEqual(.eq, match(
+        &.{ .module = .byzantine, .book = .john, .chapter = 0, .verse = 0 },
+        &.{ .module = .byzantine, .book = .john, .chapter = 1, .verse = 3 },
+    ));
+    try expectEqual(.eq, match(
+        &.{ .module = .byzantine, .book = .john, .chapter = 1, .verse = 0 },
+        &.{ .module = .byzantine, .book = .john, .chapter = 1, .verse = 3 },
+    ));
+    try expectEqual(.eq, match(
+        &.{ .module = .byzantine, .book = .john, .chapter = 0, .verse = 0 },
+        &.{ .module = .byzantine, .book = .john, .chapter = 0, .verse = 0 },
+    ));
+    try expectEqual(.lt, match(
+        &.{ .module = .byzantine, .book = .matthew, .chapter = 0, .verse = 0 },
+        &.{ .module = .byzantine, .book = .john, .chapter = 0, .verse = 0 },
+    ));
+    try expectEqual(.gt, match(
+        &.{ .module = .byzantine, .book = .john, .chapter = 0, .verse = 0 },
+        &.{ .module = .byzantine, .book = .matthew, .chapter = 0, .verse = 0 },
+    ));
+}
+
 pub fn clear(self: *Reference) void {
     self.* = .unknown;
 }

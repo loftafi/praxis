@@ -24,8 +24,10 @@ pub fn eql(self: *const Reference, other: *const Reference) bool {
 }
 
 pub fn match(self: *const Reference, other: *const Reference) std.math.Order {
-    if (self.module != other.module)
-        return if (@backingInt(self.module) > @backingInt(other.module)) .gt else .lt;
+    if (self.module != .unknown and other.module != .unknown) {
+        if (self.module != other.module)
+            return if (@backingInt(self.module) > @backingInt(other.module)) .gt else .lt;
+    }
     if (self.book != other.book)
         return if (@backingInt(self.book) > @backingInt(other.book)) .gt else .lt;
     if (self.chapter == 0 and other.chapter > 0) return .eq;

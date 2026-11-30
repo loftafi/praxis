@@ -236,7 +236,7 @@ fn joinableConsonant(a: u21, b: u21) bool {
 }
 
 fn duple(a: u21, b: u21) u64 {
-    return @as(u64, a) << 32 | @as(u64, b);
+    return (@as(u64, a) << 32) | @as(u64, b);
 }
 
 fn sample_joinable_consonant(a: u21, b: u21) bool {

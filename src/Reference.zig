@@ -23,6 +23,58 @@ pub fn eql(self: *const Reference, other: *const Reference) bool {
         self.module == other.module);
 }
 
+pub fn format(self: *const Reference, out: *Writer) Writer.Error!void {
+    try out.print("{t}", .{self.book});
+    if (self.chapter != 0 or self.verse != 0) try out.print(" {d}", .{self.chapter});
+    if (self.verse != 0) try out.print(":{d}", .{self.verse});
+    if (self.word != 0) try out.print(" {d}", .{self.word});
+    if (self.module != .unknown) try out.print(" ({t})", .{self.module});
+}
+
+test "format" {
+    var buffer: [500]u8 = undefined;
+    const ref: Reference = .{
+        .module = .nestle,
+        .book = .john,
+        .chapter = 5,
+        .verse = 4,
+        .word = 3,
+    };
+    const out = try std.mem.print(&buffer, "{f}", .{ref});
+    try expectEqualStrings("john 5:4 3 (nestle)", out);
+}
+
+pub fn formatLang(self: *const Reference, lang: Lang) struct {
+    lang: Lang,
+    ref: *const Reference,
+    pub fn format(ref: @This(), out: *Writer) Writer.Error!void {
+        const bi = ref.ref.book.info();
+        switch (ref.lang) {
+            .english => try out.print("{s}", .{bi.english_short}),
+            else => try out.print("{s}", .{bi.english_short}),
+        }
+        if (ref.ref.chapter != 0 or ref.ref.verse != 0) try out.print(" {d}", .{ref.ref.chapter});
+        if (ref.ref.verse != 0) try out.print(":{d}", .{ref.ref.verse});
+        if (ref.ref.word != 0) try out.print(" {d}", .{ref.ref.word});
+        if (ref.ref.module != .unknown) try out.print(" ({t})", .{ref.ref.module});
+    }
+} {
+    return .{ .lang = lang, .ref = self };
+}
+
+test "formatLang" {
+    var buffer: [500]u8 = undefined;
+    const ref: Reference = .{
+        .module = .nestle,
+        .book = .galatians,
+        .chapter = 5,
+        .verse = 4,
+        .word = 3,
+    };
+    const out = try std.mem.print(&buffer, "{f}", .{ref.formatLang(.english)});
+    try expectEqualStrings("Gal 5:4 3 (nestle)", out);
+}
+
 pub fn match(self: *const Reference, other: *const Reference) std.math.Order {
     if (self.module != .unknown and other.module != .unknown) {
         if (self.module != other.module)
@@ -131,8 +183,6 @@ test parse {
     try expectEqual(2, word.verse);
     try expectEqual(3, word.word);
 }
-
-const expectEqual = std.testing.expectEqual;
 
 /// Read a bible reference, i.e. "Acts 7:40", "1 John 2:4"
 pub inline fn readReference(
@@ -375,7 +425,11 @@ test "read reference list" {
 
 const std = @import("std");
 const Allocator = std.mem.Allocator;
+const Writer = std.Io.Writer;
+const expectEqual = std.testing.expectEqual;
+const expectEqualStrings = std.testing.expectEqualStrings;
 
 const Module = @import("module.zig").Module;
 const Book = @import("book.zig").Book;
 const Parser = @import("parser.zig");
+const Lang = @import("lang.zig").Lang;

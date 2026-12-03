@@ -91,7 +91,7 @@ pub const random = @import("random.zig");
 
 /// Deprecated. Was used to share a standard way to read a sequence of
 /// ascii or unicode characters from a string. Will be removed in the future.
-pub const Parser = @import("parser.zig");
+pub const Parser = @import("Parser.zig");
 
 /// A slightly faster hash for HashMaps that contain strings.
 pub const FarmHashContext = @import("farmhash64.zig").FarmHashContext;

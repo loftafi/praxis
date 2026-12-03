@@ -785,11 +785,8 @@ const warn = std.log.warn;
 const Allocator = std.mem.Allocator;
 const ArrayList = std.ArrayList;
 
-pub const Parser = @import("parser.zig");
-const is_eol = @import("parser.zig").is_eol;
-const is_whitespace = @import("parser.zig").is_whitespace;
+pub const Parser = @import("Parser.zig");
 const Form = @import("Form.zig");
-const is_whitespace_or_eol = @import("parser.zig").is_whitespace_or_eol;
 pub const Parsing = @import("parsing.zig").Parsing;
 pub const PartOfSpeech = Parsing.PartOfSpeech;
 const parse_pos = @import("part_of_speech.zig").parse_pos;

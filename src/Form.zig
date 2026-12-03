@@ -686,7 +686,7 @@ fn make_test_pool(gpa: Allocator) !struct {
 
 const std = @import("std");
 const Allocator = std.mem.Allocator;
-const Parser = @import("parser.zig");
+const Parser = @import("Parser.zig");
 const Lexeme = @import("Lexeme.zig");
 const Gloss = @import("Gloss.zig");
 const Lang = @import("lang.zig").Lang;
@@ -697,9 +697,6 @@ const Reference = @import("Reference.zig");
 const BinaryReader = @import("binary_reader.zig");
 const Book = @import("book.zig").Book;
 const Module = @import("module.zig").Module;
-const is_eol = @import("parser.zig").is_eol;
-const is_whitespace = @import("parser.zig").is_whitespace;
-const is_whitespace_or_eol = @import("parser.zig").is_whitespace_or_eol;
 const readTextGlosses = Gloss.readTextGlosses;
 const writeTextGlosses = Gloss.writeTextGlosses;
 const readBinaryGlosses = Gloss.readBinaryGlosses;

@@ -431,5 +431,5 @@ const expectEqualStrings = std.testing.expectEqualStrings;
 
 const Module = @import("module.zig").Module;
 const Book = @import("book.zig").Book;
-const Parser = @import("parser.zig");
+const Parser = @import("Parser.zig");
 const Lang = @import("lang.zig").Lang;

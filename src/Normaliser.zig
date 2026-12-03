@@ -189,6 +189,63 @@ pub fn Keywords(max_word_bytes: usize) type {
     };
 }
 
+test "normalise" {
+    var keywords: Keywords(100) = undefined;
+
+    var i = try keywords.normalise("abc");
+    try se("abc", i.accented);
+    try se("abc", i.unaccented);
+
+    i = try keywords.normalise("AbC");
+    try se("abc", i.accented);
+    try se("abc", i.unaccented);
+
+    i = try keywords.normalise("jump-ROPE");
+    try se("jump-rope", i.accented);
+    try se("jump-rope", i.unaccented);
+
+    i = try keywords.normalise("Kenan");
+    try se("kenan", i.accented);
+    try se("kenan", i.unaccented);
+
+    i = try keywords.normalise("αβγ");
+    try se("αβγ", i.accented);
+    try se("αβγ", i.unaccented);
+
+    i = try keywords.normalise("ἀρτος");
+    try se("αρτοσ", i.unaccented);
+    try se("ἀρτος", i.accented);
+
+    i = try keywords.normalise("ἄρτος");
+    try se("ἄρτος", i.accented);
+    try se("αρτοσ", i.unaccented);
+
+    i = try keywords.normalise("ἌΡΤΟΣ");
+    try se("ἄρτος", i.accented);
+    try se("αρτοσ", i.unaccented);
+
+    i = try keywords.normalise("ἄρτόσ");
+    try se("ἄρτος", i.accented);
+    try se("αρτοσ", i.unaccented);
+
+    i = try keywords.normalise("ὥρα");
+    try se("ὥρα", i.accented);
+    try se("ωρα", i.unaccented);
+
+    i = try keywords.normalise("τὸ");
+    try se("τό", i.accented);
+    try se("το", i.unaccented);
+
+    i = try keywords.normalise("οἶκός");
+    try se("οἶκος", i.accented);
+    try se("οικοσ", i.unaccented);
+
+    i = try keywords.normalise("οὗτός");
+    try se("οὗτος", i.accented);
+    try se("ουτοσ", i.unaccented);
+
+}
+
 /// Remove accent and breathing marks. Returns an array that is equal or
 /// shorter in length to the original array used to build the character
 /// to prevent memory overrun.
@@ -518,64 +575,16 @@ test "keywordify_simple" {
     try se("ουτοσ", i.unaccented);
 }
 
-test "normalise" {
+test "keywords sentence" {
     var keywords: Keywords(100) = undefined;
 
-    var i = try keywords.normalise("abc");
-    try se("abc", i.accented);
-    try se("abc", i.unaccented);
-
-    i = try keywords.normalise("AbC");
-    try se("abc", i.accented);
-    try se("abc", i.unaccented);
-
-    i = try keywords.normalise("Kenan");
-    try se("kenan", i.accented);
-    try se("kenan", i.unaccented);
-
-    i = try keywords.normalise("αβγ");
-    try se("αβγ", i.accented);
-    try se("αβγ", i.unaccented);
-
-    i = try keywords.normalise("ἀρτος");
-    try se("αρτοσ", i.unaccented);
-    try se("ἀρτος", i.accented);
-
-    i = try keywords.normalise("ἄρτος");
-    try se("ἄρτος", i.accented);
-    try se("αρτοσ", i.unaccented);
-
-    i = try keywords.normalise("ἌΡΤΟΣ");
-    try se("ἄρτος", i.accented);
-    try se("αρτοσ", i.unaccented);
-
-    i = try keywords.normalise("ἄρτόσ");
-    try se("ἄρτος", i.accented);
-    try se("αρτοσ", i.unaccented);
-
-    i = try keywords.normalise("ὥρα");
-    try se("ὥρα", i.accented);
-    try se("ωρα", i.unaccented);
-
-    i = try keywords.normalise("τὸ");
-    try se("τό", i.accented);
-    try se("το", i.unaccented);
-
-    i = try keywords.normalise("οἶκός");
-    try se("οἶκος", i.accented);
-    try se("οικοσ", i.unaccented);
-
-    i = try keywords.normalise("οὗτός");
-    try se("οὗτος", i.accented);
-    try se("ουτοσ", i.unaccented);
-}
-
-test "normalise sentence" {
-    var keywords: Keywords(100) = undefined;
-
-    const i = try keywords.keywords("ὁ Πέτρος λέγει·");
+    var i = try keywords.keywords("ὁ Πέτρος λέγει·");
     try se("ο πετροσ λεγει·", i.unaccented);
     try se("ὁ πέτρος λέγει·", i.accented);
+
+    i = try keywords.keywords("ὁ-Πέτρος-λέγει·");
+    try se("ο-πετροσ-λεγει·", i.unaccented);
+    try se("ὁ-πέτρος-λεγει·", i.accented);
 }
 
 test "keywordify simple" {

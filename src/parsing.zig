@@ -21,25 +21,6 @@ pub const Parsing = packed struct(u32) {
 
     pub const default: Parsing = @bitCast(@as(u32, 0));
 
-    /// Print a `Parsing` struct into a writer and print `[incomplete]`
-    /// if the parsing data is in an invalid state.
-    pub fn format(
-        parsing: Parsing,
-        writer: *std.Io.Writer,
-    ) (std.Io.Writer.Error)!void {
-        parsing.string(writer) catch |e| {
-            if (e == error.Incomplete)
-                try writer.writeAll("[incomplete]");
-        };
-    }
-
-    pub fn string(
-        p: Parsing,
-        b: *std.Io.Writer,
-    ) (std.Io.Writer.Error || error{Incomplete})!void {
-        return @import("parsing_short.zig").format(p, b);
-    }
-
     pub const PartOfSpeech = @import("part_of_speech.zig").PartOfSpeech;
 
     pub const TenseForm = enum(u4) {
@@ -310,6 +291,46 @@ pub const Parsing = packed struct(u32) {
         UnrecognisedValue,
         InvalidParsing,
     };
+
+    /// Print a `Parsing` struct into a writer and print `[incomplete]`
+    /// if the parsing data is in an invalid state.
+    pub fn format(
+        parsing: Parsing,
+        writer: *std.Io.Writer,
+    ) (std.Io.Writer.Error)!void {
+        parsing.string(writer) catch |e| {
+            if (e == error.Incomplete)
+                try writer.writeAll("[incomplete]");
+        };
+    }
+
+    pub fn string(
+        p: Parsing,
+        b: *std.Io.Writer,
+    ) (std.Io.Writer.Error || error{Incomplete})!void {
+        return @import("parsing_short.zig").format(p, b);
+    }
+
+    pub fn extendedString(
+        p: Parsing,
+        b: *std.Io.Writer,
+    ) (std.Io.Writer.Error || error{Incomplete})!void {
+        return @import("parsing_extended.zig").format(p, b);
+    }
+
+    pub fn extendedFormat(
+        p: Parsing,
+    ) struct {
+        p: Parsing,
+        pub fn format(pi: @This(), writer: *std.Io.Writer) std.Io.Writer.Error!void {
+            @import("parsing_extended.zig").format(pi.p, writer) catch |e| switch (e) {
+                error.Incomplete => {},
+                else => |x| return x,
+            };
+        }
+    } {
+        return .{ .p = p };
+    }
 };
 
 const expect = std.testing.expect;
@@ -345,6 +366,49 @@ test "parsing_format" {
         defer gpa.free(ct);
         try expectEqualStrings("N-NSM", ct);
     }
+}
+
+test "extendedString" {
+    const gpa = std.testing.allocator;
+    var out = std.Io.Writer.Allocating.init(gpa);
+    defer out.deinit();
+
+    out.clearRetainingCapacity();
+    try (Parsing{
+        .part_of_speech = .noun,
+        .case = .nominative,
+        .number = .singular,
+        .gender = .masculine,
+    }).extendedString(&out.writer);
+    try expectEqualStrings("Noun masc sing nom", out.written());
+}
+
+test "extendedFormat" {
+    const gpa = std.testing.allocator;
+    var out = std.Io.Writer.Allocating.init(gpa);
+    defer out.deinit();
+
+    out.clearRetainingCapacity();
+    var p = Parsing{
+        .part_of_speech = .noun,
+        .case = .nominative,
+        .number = .singular,
+        .gender = .masculine,
+    };
+    try out.writer.print("{f}", .{p.extendedFormat()});
+    try expectEqualStrings("Noun masc sing nom", out.written());
+
+    out.clearRetainingCapacity();
+    p = Parsing{
+        .part_of_speech = .verb,
+        .person = .third,
+        .number = .singular,
+        .tense_form = .imperfect,
+        .voice = .middle,
+        .mood = .indicative,
+    };
+    try out.writer.print("{f}", .{p.extendedFormat()});
+    try expectEqualStrings("Verb 3 sing imperf mid indic", out.written());
 }
 
 test "simple byz string tests" {

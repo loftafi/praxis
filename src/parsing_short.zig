@@ -10,7 +10,7 @@ pub fn format(
         },
         .adverb => {
             try b.writeAll("ADV");
-            try append_flag(p, b);
+            try writeFlag(p, b);
             return;
         },
         .comparative_adverb => {
@@ -23,27 +23,27 @@ pub fn format(
         },
         .conjunction => {
             try b.writeAll("CONJ");
-            try append_flag(p, b);
+            try writeFlag(p, b);
             return;
         },
         .conditional => {
             try b.writeAll("COND");
-            try append_flag(p, b);
+            try writeFlag(p, b);
             return;
         },
         .particle => {
             try b.writeAll("PRT");
-            try append_flag(p, b);
+            try writeFlag(p, b);
             return;
         },
         .preposition => {
             try b.writeAll("PREP");
-            try append_flag(p, b);
+            try writeFlag(p, b);
             return;
         },
         .interjection => {
             try b.writeAll("INJ");
-            try append_flag(p, b);
+            try writeFlag(p, b);
             return;
         },
         .aramaic_transliteration => {
@@ -84,125 +84,125 @@ pub fn format(
     switch (p.part_of_speech) {
         .verb => {
             try b.writeByte('V');
-            try append_vp(p, b);
+            try writeVP(p, b);
             return;
         },
         .noun => {
             try b.writeByte('N');
-            try append_cng(p, b);
-            try append_flag(p, b);
+            try writeCNG(p, b);
+            try writeFlag(p, b);
             return;
         },
         .article => {
             try b.writeByte('T');
-            try append_cng(p, b);
-            try append_flag(p, b);
+            try writeCNG(p, b);
+            try writeFlag(p, b);
             return;
         },
         .adjective => {
             try b.writeByte('A');
-            try append_cng(p, b);
-            try append_flag(p, b);
+            try writeCNG(p, b);
+            try writeFlag(p, b);
             return;
         },
         .relative_pronoun => {
             try b.writeByte('R');
-            try append_cng(p, b);
+            try writeCNG(p, b);
             return;
         },
         .reciprocal_pronoun => {
             try b.writeByte('C');
-            try append_cng(p, b);
+            try writeCNG(p, b);
             return;
         },
         .demonstrative_pronoun => {
             try b.writeByte('D');
-            try append_cng(p, b);
-            try append_flag(p, b);
+            try writeCNG(p, b);
+            try writeFlag(p, b);
             return;
         },
         .reflexive_pronoun => {
             try b.writeByte('F');
-            try append_fcng(p, b);
+            try writeFCNG(p, b);
             return;
         },
         .possessive_pronoun => {
             try b.writeByte('S');
-            try append_ref(p, b);
+            try writeRef(p, b);
             return;
         },
         .personal_pronoun => {
             try b.writeByte('P');
-            try append_personal_pronoun(p, b);
-            try append_flag(p, b);
+            try writePersonalPronoun(p, b);
+            try writeFlag(p, b);
             return;
         },
         .proper_noun => {
             if (p.indeclinable) {
                 try b.writeAll("IPN");
-                try append_cng(p, b);
+                try writeCNG(p, b);
                 return;
             }
             try b.writeAll("PN");
-            try append_cng(p, b);
+            try writeCNG(p, b);
             return;
         },
         .pronoun => {
             if (p.correlative and p.interrogative) {
                 try b.writeAll("Q");
-                try append_cng(p, b);
+                try writeCNG(p, b);
                 return;
             }
             if (p.correlative) {
                 try b.writeAll("K");
-                try append_cng(p, b);
+                try writeCNG(p, b);
                 return;
             }
             if (p.interrogative) {
                 try b.writeAll("I");
-                try append_cng(p, b);
+                try writeCNG(p, b);
                 return;
             }
             if (p.indefinite) {
                 try b.writeAll("X");
-                try append_cng(p, b);
+                try writeCNG(p, b);
                 return;
             }
             try b.writeAll("O");
-            try append_cng(p, b);
+            try writeCNG(p, b);
             return;
         },
         .superlative_adverb => {
             try b.writeAll("ADV-S");
-            try append_flag(p, b);
+            try writeFlag(p, b);
             return;
         },
         .superlative_noun => {
             try b.writeAll("N");
-            try append_cng(p, b);
+            try writeCNG(p, b);
             try b.writeAll("-S");
             return;
         },
         .superlative_adjective => {
             try b.writeAll("A");
-            try append_cng(p, b);
+            try writeCNG(p, b);
             try b.writeAll("-S");
             return;
         },
         .comparative_adverb => {
             try b.writeAll("ADV-C");
-            try append_flag(p, b);
+            try writeFlag(p, b);
             return;
         },
         .comparative_noun => {
             try b.writeByte('N');
-            try append_cng(p, b);
+            try writeCNG(p, b);
             try b.writeAll("-C");
             return;
         },
         .comparative_adjective => {
             try b.writeByte('A');
-            try append_cng(p, b);
+            try writeCNG(p, b);
             try b.writeAll("-C");
             return;
         },
@@ -212,7 +212,7 @@ pub fn format(
     return;
 }
 
-inline fn append_flag(p: Parsing, b: *std.Io.Writer) !void {
+inline fn writeFlag(p: Parsing, b: *std.Io.Writer) !void {
     if (p.correlative) {
         try b.writeAll("-K");
     }
@@ -227,7 +227,7 @@ inline fn append_flag(p: Parsing, b: *std.Io.Writer) !void {
     }
 }
 
-inline fn append_person(
+inline fn writePerson(
     p: Parsing,
     b: *std.Io.Writer,
 ) (std.Io.Writer.Error || error{Incomplete})!void {
@@ -239,12 +239,12 @@ inline fn append_person(
     }
 }
 
-inline fn append_personal_pronoun(p: Parsing, b: *std.Io.Writer) std.Io.Writer.Error!void {
+inline fn writePersonalPronoun(p: Parsing, b: *std.Io.Writer) std.Io.Writer.Error!void {
     switch (p.person) {
         .first => try b.writeAll("-1"),
         .second => try b.writeAll("-2"),
         else => {
-            try append_cng(p, b);
+            try writeCNG(p, b);
             return;
         },
     }
@@ -264,7 +264,7 @@ inline fn append_personal_pronoun(p: Parsing, b: *std.Io.Writer) std.Io.Writer.E
     return;
 }
 
-inline fn append_ref(p: Parsing, b: *std.Io.Writer) !void {
+inline fn writeRef(p: Parsing, b: *std.Io.Writer) !void {
     switch (p.person) {
         .first => try b.writeAll("-1"),
         .second => try b.writeAll("-2"),
@@ -300,7 +300,7 @@ inline fn append_ref(p: Parsing, b: *std.Io.Writer) !void {
     }
 }
 
-inline fn append_cng(p: Parsing, b: *std.Io.Writer) !void {
+inline fn writeCNG(p: Parsing, b: *std.Io.Writer) !void {
     switch (p.case) {
         .nominative => try b.writeAll("-N"),
         .accusative => try b.writeAll("-A"),
@@ -326,14 +326,14 @@ inline fn append_cng(p: Parsing, b: *std.Io.Writer) !void {
     }
 }
 
-inline fn append_fcng(
+inline fn writeFCNG(
     p: Parsing,
     b: *std.Io.Writer,
 ) (std.Io.Writer.Error || error{Incomplete})!void {
     if (p.person != .unknown) {
         try b.writeByte('-');
     }
-    try append_person(p, b);
+    try writePerson(p, b);
     switch (p.case) {
         .nominative => try b.writeByte('N'),
         .accusative => try b.writeByte('A'),
@@ -358,7 +358,7 @@ inline fn append_fcng(
     }
 }
 
-inline fn append_vp(p: Parsing, b: *std.Io.Writer) !void {
+inline fn writeVP(p: Parsing, b: *std.Io.Writer) !void {
     switch (p.tense_form) {
         .present => try b.writeAll("-P"),
         .imperfect => try b.writeAll("-I"),
@@ -393,7 +393,7 @@ inline fn append_vp(p: Parsing, b: *std.Io.Writer) !void {
         },
         .participle => {
             try b.writeByte('P');
-            try append_cng(p, b);
+            try writeCNG(p, b);
             return;
         },
         else => return,

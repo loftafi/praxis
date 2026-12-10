@@ -43,7 +43,11 @@ pub fn SearchIndex(comptime T: type, cmp: fn (?[]const u8, T, T) bool) type {
         ///
         ///  - Search for "ὰγγελος" returns _unaccented match_ ἄγγελος.
         ///
-        pub fn lookup(self: *const Self, word: []const u8) error{NormalisationFailed}!?*const SearchResult {
+        pub fn lookup(
+            self: *const Self,
+            /// A single word with no spaces, NFC encoded.
+            word: []const u8,
+        ) error{NormalisationFailed}!?*const SearchResult {
             if (word.len >= max_word_size) {
                 // If search word is too long it will never match.
                 return null;
@@ -70,7 +74,8 @@ pub fn SearchIndex(comptime T: type, cmp: fn (?[]const u8, T, T) bool) type {
             return self.index.count();
         }
 
-        /// The key is cloned and owned, the value is neither cloned nor owned.
+        /// The `word` key is dupe'd and owned. The `form` is
+        /// neither dupe'd nor owned.
         pub fn add(
             self: *Self,
             allocator: Allocator,

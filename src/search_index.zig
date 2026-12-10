@@ -30,7 +30,38 @@ pub fn SearchIndex(comptime T: type, cmp: fn (?[]const u8, T, T) bool) type {
             self.index.deinit(allocator);
         }
 
-        pub fn keywordCount(self: *const Self) usize {
+        // Returns all records that exactly match (accents included). If no
+        // records exactly match. Returns all records that match with accents
+        // removed.
+        //
+        // - Search for "Λόγ" is narrower, returns λόγος, λόγιον, etc...
+        // - Search for "ΛΟΓ" is wider, returns λόγος, λογίζῃ, etc...
+        //
+        pub fn lookup(self: *const Self, word: []const u8) error{NormalisationFailed}!?*const SearchResult {
+            if (word.len >= max_word_size) {
+                // If search word is too long it will never match.
+                return null;
+            }
+
+            var n: Keywords(max_word_size) = .empty;
+            const info = n.normalise(word) catch |e| {
+                // If normalisation fails due to invalid utf8 encoding
+                // then we know this query has no results.
+                //
+                // Theoretically strange unicode issues could cause an
+                // out of memory error, but again this is an invalid
+                // search query.
+                err("normalisation failed: {any}", .{e});
+                return error.NormalisationFailed;
+            };
+
+            const result = self.index.get(info.accented);
+            if (result != null) return result;
+
+            return self.index.get(info.unaccented);
+        }
+
+        pub fn count(self: *const Self) usize {
             return self.index.count();
         }
 
@@ -94,33 +125,6 @@ pub fn SearchIndex(comptime T: type, cmp: fn (?[]const u8, T, T) bool) type {
             result.key_ptr.* = key; // Is this right?
             result.value_ptr.* = try SearchResult.create(allocator, key);
             return result.value_ptr.*;
-        }
-
-        // Returns all records that exactly match (accents included). If no
-        // records exactly match. Returns all records that match with accents
-        // removed.
-        pub fn lookup(self: *const Self, word: []const u8) error{NormalisationFailed}!?*const SearchResult {
-            if (word.len >= max_word_size) {
-                // If search word is too long it will never match.
-                return null;
-            }
-
-            var n: Keywords(max_word_size) = .empty;
-            const info = n.normalise(word) catch |e| {
-                // If normalisation fails due to invalid utf8 encoding
-                // then we know this query has no results.
-                //
-                // Theoretically strange unicode issues could cause an
-                // out of memory error, but again this is an invalid
-                // search query.
-                err("normalisation failed: {any}", .{e});
-                return error.NormalisationFailed;
-            };
-
-            const result = self.index.get(info.accented);
-            if (result != null) return result;
-
-            return self.index.get(info.unaccented);
         }
 
         /// Sort search results to most likely matches and throw

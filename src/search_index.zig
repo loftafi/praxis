@@ -30,19 +30,19 @@ pub fn SearchIndex(comptime T: type, cmp: fn (?[]const u8, T, T) bool) type {
             self.index.deinit(allocator);
         }
 
-        // Returns a `SearchResut` record that lists any _exact accented_
-        // matches, _unaccented_ matches, and _partial_ matches.
-        //
-        // - Search for "ἄγγελος" returns _exact_ match ἄγγελος.
-        // - Search for "Λόγος" returns _exact_ match λόγος.
-        // - Search for "Λόγ" returns _partial_ matches λόγος, λόγιον, etc...
-        // - Search for "ΛΟΓ" returns _partial_ match λόγος, λογίζῃ, etc...
-        //
-        // If _no_ records exactly match. Perhaps the word is misaccented.
-        // Fall back to returning all records that match without accents.
-        //
-        //  - Search for "ὰγγελος" returns _unaccented match_ ἄγγελος.
-        //
+        /// Returns a `SearchResut` record that lists any _exact accented_
+        /// matches, _unaccented_ matches, and _partial_ matches.
+        ///
+        /// - Search for "ἄγγελος" returns _exact_ match ἄγγελος.
+        /// - Search for "Λόγος" returns _exact_ match λόγος.
+        /// - Search for "Λόγ" returns _partial_ matches λόγος, λόγιον, etc...
+        /// - Search for "ΛΟΓ" returns _partial_ match λόγος, λογίζῃ, etc...
+        ///
+        /// If _no_ records exactly match. Perhaps the word is misaccented.
+        /// Fall back to returning all records that match without accents.
+        ///
+        ///  - Search for "ὰγγελος" returns _unaccented match_ ἄγγελος.
+        ///
         pub fn lookup(self: *const Self, word: []const u8) error{NormalisationFailed}!?*const SearchResult {
             if (word.len >= max_word_size) {
                 // If search word is too long it will never match.
@@ -65,6 +65,7 @@ pub fn SearchIndex(comptime T: type, cmp: fn (?[]const u8, T, T) bool) type {
                 self.index.get(info.unaccented);
         }
 
+        /// Return a count of how many entries exist in the search index.
         pub fn keywordCount(self: *const Self) usize {
             return self.index.count();
         }

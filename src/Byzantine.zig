@@ -2,7 +2,7 @@ pub const Byzantine = @This();
 
 /// Convert a byzantine text style parsing string into
 /// a u32 by reading from a u8 string, or return an
-/// error if it is inavlid.
+/// error if it is inavlid. i.e. N-NSM, V-PAI-2P, etc...
 pub fn parse(data: []const u8) Parsing.Error!Parsing {
     if (data.len == 0) {
         return Parsing.Error.Incomplete;

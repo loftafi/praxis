@@ -101,8 +101,7 @@ pub fn SearchIndex(comptime T: type, cmp: fn (?[]const u8, T, T) bool) type {
         // removed.
         pub fn lookup(self: *const Self, word: []const u8) error{NormalisationFailed}!?*const SearchResult {
             if (word.len >= max_word_size) {
-                // If search word is too long, it definitely
-                // is not in the search result.
+                // If search word is too long it will never match.
                 return null;
             }
 

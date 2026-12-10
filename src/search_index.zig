@@ -30,12 +30,18 @@ pub fn SearchIndex(comptime T: type, cmp: fn (?[]const u8, T, T) bool) type {
             self.index.deinit(allocator);
         }
 
-        // Returns all records that exactly match (accents included). If no
-        // records exactly match. Returns all records that match with accents
-        // removed.
+        // Returns a `SearchResut` record that lists any _exact accented_
+        // matches, _unaccented_ matches, and _partial_ matches.
         //
-        // - Search for "Λόγ" is narrower, returns λόγος, λόγιον, etc...
-        // - Search for "ΛΟΓ" is wider, returns λόγος, λογίζῃ, etc...
+        // - Search for "ἄγγελος" returns _exact_ match ἄγγελος.
+        // - Search for "Λόγος" returns _exact_ match λόγος.
+        // - Search for "Λόγ" returns _partial_ matches λόγος, λόγιον, etc...
+        // - Search for "ΛΟΓ" returns _partial_ match λόγος, λογίζῃ, etc...
+        //
+        // If _no_ records exactly match. Perhaps the word is misaccented.
+        // Fall back to returning all records that match without accents.
+        //
+        //  - Search for "ὰγγελος" returns _unaccented match_ ἄγγελος.
         //
         pub fn lookup(self: *const Self, word: []const u8) error{NormalisationFailed}!?*const SearchResult {
             if (word.len >= max_word_size) {
@@ -55,13 +61,11 @@ pub fn SearchIndex(comptime T: type, cmp: fn (?[]const u8, T, T) bool) type {
                 return error.NormalisationFailed;
             };
 
-            const result = self.index.get(info.accented);
-            if (result != null) return result;
-
-            return self.index.get(info.unaccented);
+            return self.index.get(info.accented) orelse
+                self.index.get(info.unaccented);
         }
 
-        pub fn count(self: *const Self) usize {
+        pub fn keywordCount(self: *const Self) usize {
             return self.index.count();
         }
 

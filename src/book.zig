@@ -1,3 +1,6 @@
+//! Each canonical book of scripture or other commonly
+//! accepted deuterocanonical book.
+
 /// Each canonical book of scripture or other commonly
 /// accepted deuterocanonical book.
 pub const Book = enum(u16) {

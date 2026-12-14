@@ -1,3 +1,6 @@
+//! Check for missing forms in a lexeme and complete them, if they
+//! can reliably filled out.
+
 /// Check for missing forms in a lexeme and complete them, if they
 /// can reliably filled out.
 ///

@@ -1,10 +1,23 @@
-/// Describe a reference to an individual verse and/or word inside that verse.
+//! A reference to an individual verse and optionally word inside that verse.
+
+/// A reference to an individual verse and optionally word inside that verse.
 const Reference = @This();
 
+/// Which specific well known biblical text this verse refers to, or
+/// `unknown` if no specific biblical text is requested.
 module: Module = .unknown,
+
+/// Which book of the biblical text is referenced.
 book: Book = .unknown,
+
+/// Which chapter in the book is referenced. Zero indicates no specific chapter.
 chapter: u16 = 0,
+
+
+/// Which verse in the chapter is referenced. Zero indicates no specific chapter.
 verse: u16 = 0,
+
+/// Which word in the verse is referenced.
 word: u16 = 0,
 
 pub const unknown: Reference = .{

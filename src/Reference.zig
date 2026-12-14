@@ -137,11 +137,7 @@ pub fn clear(self: *Reference) void {
 /// Read a bible reference in standard English format.
 ///
 /// i.e. "Acts 7:40", "1 John 2:4", "Mk. 1", "Rev 1:2 3"
-pub inline fn parse(text: []const u8) error{
-    OutOfMemory,
-    InvalidReference,
-    InvalidU16,
-}!Reference {
+pub inline fn parse(text: []const u8) error{InvalidReference}!Reference {
     var p = Parser.init(text);
     return readReference(&p);
 }
@@ -185,9 +181,7 @@ test parse {
 }
 
 /// Read a bible reference, i.e. "Acts 7:40", "1 John 2:4"
-pub inline fn readReference(
-    t: *Parser,
-) error{ OutOfMemory, InvalidReference, InvalidU16 }!Reference {
+pub inline fn readReference(t: *Parser) error{InvalidReference}!Reference {
     var reference: Reference = .{};
 
     // Because a book name can contain multiple words,
@@ -225,11 +219,10 @@ pub inline fn readReference(
         c = t.peek();
     }
 
-    if (try t.readU16()) |chapter| {
-        reference.chapter = chapter;
-    } else {
-        return reference;
-    }
+    reference.chapter = t.readU16() catch {
+        return error.InvalidReference;
+    } orelse return reference;
+
     c = t.peek();
     if (c != ':' and c != '.') {
         if (c == 0) return reference;
@@ -237,17 +230,17 @@ pub inline fn readReference(
     }
     _ = t.next();
 
-    if (try t.readU16()) |verse| {
-        reference.verse = verse;
-    }
+    reference.verse = t.readU16() catch {
+        return error.InvalidReference;
+    } orelse 0;
 
     while (c == ' ') {
         _ = t.next();
         c = t.peek();
     }
-    if (try t.readU16()) |word_ref| {
-        reference.word = word_ref;
-    }
+    reference.word = t.readU16() catch {
+        return error.InvalidReference;
+    } orelse 0;
 
     return reference;
 }
@@ -257,7 +250,7 @@ pub fn readReferenceList(
     arena: Allocator,
     t: *Parser,
     references: *std.ArrayList(Reference),
-) error{ OutOfMemory, InvalidReference, InvalidU16 }!void {
+) error{ OutOfMemory, InvalidReference }!void {
     var reference: Reference = .{}; // Parse into a temporary variable
 
     while (true) {
@@ -304,25 +297,27 @@ pub fn readReferenceList(
             return error.InvalidReference;
         }
 
-        if (try t.readU16()) |chapter| {
-            reference.chapter = chapter;
-        }
+        reference.chapter = t.readU16() catch {
+            return error.InvalidReference;
+        } orelse 0;
+
         c = t.peek();
         if (c != ':') {
             return error.InvalidReference;
         }
         _ = t.next();
 
-        if (try t.readU16()) |verse| {
-            reference.verse = verse;
-        }
+        reference.verse = t.readU16() catch {
+            return error.InvalidReference;
+        } orelse 0;
+
         c = t.peek();
         if (c == ' ') {
             _ = t.next();
 
-            if (try t.readU16()) |word| {
-                reference.word = word;
-            }
+            reference.word = t.readU16() catch {
+                return error.InvalidReference;
+            } orelse 0;
         }
 
         // Copy local variable onto ArrayList

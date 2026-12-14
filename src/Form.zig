@@ -344,10 +344,6 @@ test "read_text_form" {
     try tp.deinit(.leak_check);
 }
 
-pub const std_options = struct {
-    pub const log_level: std.log.Level = .debug;
-};
-
 test "read_write_text" {
     const gpa = std.testing.allocator;
     var tp = try make_test_pool(gpa);

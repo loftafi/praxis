@@ -1,4 +1,6 @@
-/// Group a set of word forms into a set of tables of grammatical forms.
+//! Collate each `Form` of a `Lexeme` into its associated grammatical `Panel`.
+
+/// Collate each `Form` of a `Lexeme` into its associated grammatical `Panel`.
 const Panels = @This();
 
 lexeme: ?*const Lexeme = null,
@@ -14,7 +16,13 @@ pub fn deinit(self: *Panels, gpa: Allocator) void {
     self.* = undefined;
 }
 
-pub fn setup(self: *Panels, lexeme: *const Lexeme, gpa: Allocator) Allocator.Error![]Panel {
+/// Clear grammar panels, and fill them with each known `Form` of the
+/// provided `lexeme`.
+pub fn setup(
+    self: *Panels,
+    gpa: Allocator,
+    lexeme: *const Lexeme,
+) Allocator.Error![]Panel {
     self.lexeme = lexeme;
     self.tables.clearRetainingCapacity();
 
@@ -650,7 +658,7 @@ pub const Panel = struct {
 };
 
 /// voice must be active, middle, passive. Do not use other voice options.
-pub fn ff(
+fn ff(
     forms: []*Form,
     pos: PartOfSpeech,
     tense_form: TenseForm,
@@ -698,7 +706,7 @@ pub fn ff(
     return null;
 }
 
-pub fn nf(
+fn nf(
     forms: []*Form,
     pos: PartOfSpeech,
     case: Case,
@@ -723,7 +731,7 @@ pub fn nf(
     return null;
 }
 
-pub fn pp(
+fn pp(
     forms: []*Form,
     pos: PartOfSpeech,
     case: Case,
@@ -758,7 +766,7 @@ test "init_panels" {
     var p: Panels = .empty;
     defer p.deinit(gpa);
     const l = Lexeme.empty;
-    _ = try p.setup(&l, gpa);
+    _ = try p.setup(gpa, &l);
 }
 
 const std = @import("std");

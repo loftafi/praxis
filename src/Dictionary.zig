@@ -1,3 +1,5 @@
+//! A searchable/indext set of `Lexeme` and lexeme `Form` entries.
+
 /// Contain a set of `Lexeme` and lexeme `Form` objects. Search
 /// for forms and glosses that start with a desired string.
 ///

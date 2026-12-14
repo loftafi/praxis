@@ -1,4 +1,7 @@
-/// Glosses are a list of words that might be used to translate
+///! A list of example words that might be used to translate
+///! a word in one language into another language.
+
+/// A list of example words that might be used to translate
 /// a word in one language into another language.
 ///
 /// For example: περιπατῶ might be translated into English as

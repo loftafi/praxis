@@ -1,3 +1,6 @@
+//! Parses and stores the parsing of a word using the standard
+//! set of latin characters/fields used in the CCAT data files.
+
 /// Reads the parsing/tagging fields of the CCAT data files (characters
 /// 26-36) into the standardised `Parsing` struct.
 ///

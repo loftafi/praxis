@@ -1,3 +1,8 @@
+//! Parses and stores the parsing of a word using the standard
+//! set of latin characters used by the Byzantine GNT project.
+
+//! Parses and stores the parsing of a word using the standard
+//! set of latin characters used by the Byzantine GNT project.
 pub const Byzantine = @This();
 
 /// Convert a byzantine text style parsing string into

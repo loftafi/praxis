@@ -1,4 +1,10 @@
-/// A `Lexeme` describes a dictionary entry.
+///! A `Lexeme` describes a dictionary entry. It usually contains example
+///! "gloss" translations and a list of `Form`s it has when it appears in
+///! real text.
+
+/// A `Lexeme` describes a dictionary entry. It usually contains example
+/// "gloss" translations and a list of `Form`s it has when it appears in
+/// real text.
 ///
 /// A `Lexeme` contain a collection of `Form` objects that describe the
 /// range of ways this lexeme appears

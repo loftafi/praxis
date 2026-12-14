@@ -12,8 +12,6 @@
 //!
 //! This code has been ported/translated by Nicola Asuni (Tecnick.com) to Zig code.
 
-// BASICS
-
 // Some primes between 2^63 and 2^64 for various uses.
 const K0: u64 = 0xc3a5c85c97cb3127;
 const K1: u64 = 0xb492b66fbe98f273;
@@ -27,8 +25,6 @@ const Uint128 = packed struct {
     hi: u64 = 0,
     lo: u64 = 0,
 };
-
-// PLATFORM
 
 fn rotate32(val: u32, shift: u32) u32 {
     return (val >> @as(u5, @truncate(shift))) | (val << @as(u5, @truncate((32 - shift))));
@@ -128,8 +124,8 @@ fn hash_len_17_to_32(s: []const u8) u64 {
     );
 }
 
-// Return an 8-byte hash for 33 to 64 bytes.
-fn hash_len_33_to_64(s: []const u8) u64 {
+// Return an 8 byte hash for 33 to 64 bytes.
+fn hashLen33To64(s: []const u8) u64 {
     const slen: usize = s.len;
     const mul: u64 = K2 +% (@as(u64, slen) *% 2);
     const a: u64 = fetch64(s, 0) *% K2;
@@ -156,7 +152,7 @@ fn hash_len_33_to_64(s: []const u8) u64 {
 
 // Return a 16-byte hash for 48 bytes.  Quick and dirty.
 // Callers do best to use "random-looking" values for a and b.
-fn weak_hash_len_32_with_seeds_words(w: u64, x: u64, y: u64, z: u64, pa: u64, pb: u64) Uint128 {
+fn weakHashLen32WithSeedsWords(w: u64, x: u64, y: u64, z: u64, pa: u64, pb: u64) Uint128 {
     var a: u64 = pa +% w;
     var b: u64 = rotate64(pb +% a +% z, 21);
     const c: u64 = a;
@@ -170,9 +166,9 @@ fn weak_hash_len_32_with_seeds_words(w: u64, x: u64, y: u64, z: u64, pa: u64, pb
     };
 }
 
-// Return a 16-byte hash for s[0] ... s[31], a, and b.  Quick and dirty.
-fn weak_hash_len_32_with_seeds(s: []const u8, idx: usize, a: u64, b: u64) Uint128 {
-    return weak_hash_len_32_with_seeds_words(
+/// Return a 16 byte hash for s[0] ... s[31], a, and b.  Quick and dirty.
+fn weakHashLen32WithSeeds(s: []const u8, idx: usize, a: u64, b: u64) Uint128 {
+    return weakHashLen32WithSeedsWords(
         fetch64(s, idx + 0),
         fetch64(s, idx + 8),
         fetch64(s, idx + 16),
@@ -182,7 +178,8 @@ fn weak_hash_len_32_with_seeds(s: []const u8, idx: usize, a: u64, b: u64) Uint12
     );
 }
 
-// FarmHash64 returns a 64-bit fingerprint hash for a string.
+/// FarmHash64 returns a 64 bit hash for a string. This is faster than the
+/// built in Zig string hashmap in some cases.
 pub fn farmhash64(s: []const u8) u64 {
     var slen: usize = s.len;
 
@@ -195,7 +192,7 @@ pub fn farmhash64(s: []const u8) u64 {
     }
 
     if (slen <= 64) {
-        return hash_len_33_to_64(s);
+        return hashLen33To64(s);
     }
 
     const seed: u64 = 81;
@@ -219,8 +216,8 @@ pub fn farmhash64(s: []const u8) u64 {
         x ^= w.hi;
         y = y +% (v.lo) +% fetch64(s, idx + 40);
         z = (rotate64(z +% w.lo, 33)) *% (K1);
-        v = weak_hash_len_32_with_seeds(s, idx, v.hi *% K1, x +% w.lo);
-        w = weak_hash_len_32_with_seeds(
+        v = weakHashLen32WithSeeds(s, idx, v.hi *% K1, x +% w.lo);
+        w = weakHashLen32WithSeeds(
             s,
             idx + 32,
             z +% w.hi,
@@ -244,8 +241,8 @@ pub fn farmhash64(s: []const u8) u64 {
     x ^= w.hi *% 9;
     y = y +% (v.lo *% 9) +% fetch64(s, idx + 40);
     z = rotate64(z +% w.lo, 33) *% mul;
-    v = weak_hash_len_32_with_seeds(s, idx, v.hi *% mul, x +% w.lo);
-    w = weak_hash_len_32_with_seeds(
+    v = weakHashLen32WithSeeds(s, idx, v.hi *% mul, x +% w.lo);
+    w = weakHashLen32WithSeeds(
         s,
         idx + 32,
         z +% w.hi,

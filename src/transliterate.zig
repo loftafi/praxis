@@ -1,5 +1,9 @@
-/// Copy the contents of a word into a buffer, converting Greek
-/// codepoints into English equivalents.
+/// Given a unicode string of Greek characters, fill a buffer
+/// with the same string divided into syllables and
+/// transliterated into latin characters.
+///
+/// - `divider` indicates what character or string divides each syllable.
+/// - `allow_unicode` marks the weighted syllable in the output string.
 pub fn transliterateSyllables(
     word: []const u8,
     allow_unicode: bool,

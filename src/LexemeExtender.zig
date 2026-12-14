@@ -1,3 +1,10 @@
+/// Check for missing forms in a lexeme and complete them, if they
+/// can reliably filled out.
+///
+/// A lexeme is a group of forms. Some lexemes use the same characters
+/// for multiple parsings. i.e. τέκνον is nominative and accusitive.
+/// This function will copy τέκνον nominiative into τέκνον accusative
+/// if it is missing.
 pub fn extend(dictionary: *Dictionary, lexeme: *Lexeme) error{ OutOfMemory, InvalidUtf8, WordTooLong }!void {
     try equalize(dictionary, lexeme, "A-NSN", "A-ASN");
     try equalize(dictionary, lexeme, "A-NPN", "A-APN");

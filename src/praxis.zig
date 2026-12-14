@@ -77,6 +77,8 @@ pub const transliterateSyllables = @import("transliterate.zig").transliterateSyl
 pub const transliterateWord = @import("transliterate.zig").transliterateWord;
 pub const transliterateChar = @import("transliterate.zig").transliterateChar;
 
+/// Split a sequence of unicode Greek characters into syllables.
+/// Characters can be accented. Characters can be composed as NFD or NFC.
 pub const syllables = @import("Syllables.zig").syllables;
 
 pub const characterInfo = @import("CharacterInfo.zig").characterInfo;

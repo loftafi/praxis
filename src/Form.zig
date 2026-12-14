@@ -1,7 +1,7 @@
-/// A form is a string of letters that form an individual word as
-/// it would be written or spoken in real life such as "jump,"
-/// "jumping" or "jumps". Related form of a word are collected into
-/// a `Lexeme` object.
+//! A form is a string of letters that form an individual word as
+//! it would be written or spoken in real life such as "jump,"
+//! "jumping" or "jumps". Related form of a word are collected into
+//! a `Lexeme` object.
 const Form = @This();
 
 uid: u24 = 0,

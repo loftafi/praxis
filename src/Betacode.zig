@@ -26,9 +26,12 @@
 //! before the letter.
 pub const Betacode = @This();
 
-/// Choose which betacode format to convert.
+/// Choose which betacode Greek to Latin mapping to use.
 pub const Type = enum(u2) {
+    /// The standard betacode Greek to Latin characters mapping
+    /// used by the Byzantine GNT project and many others.
     default = 0,
+    /// The TLG variant Greek to Latin character mapping.
     tlg = 1,
 };
 

@@ -129,20 +129,20 @@ pub fn readUntilEol(self: *Parser) []const u8 {
     return self.data[start..last_character];
 }
 
-pub inline fn is_eol(c: u8) bool {
+pub inline fn eof(self: *Parser) bool {
+    return self.index >= self.limit or self.index >= self.data.len;
+}
+
+fn is_eol(c: u8) bool {
     return c == '\n' or c == '\r' or c == 0;
 }
 
-pub inline fn is_whitespace(c: u8) bool {
+fn is_whitespace(c: u8) bool {
     return c == ' ' or c == '\t';
 }
 
-pub inline fn is_whitespace_or_eol(c: u8) bool {
+fn is_whitespace_or_eol(c: u8) bool {
     return c == ' ' or c == '\n' or c == '\r' or c == '\t' or c == 0;
-}
-
-pub inline fn eof(self: *Parser) bool {
-    return self.index >= self.limit or self.index >= self.data.len;
 }
 
 pub fn readLang(t: *Parser) error{InvalidLanguage}!Lang {

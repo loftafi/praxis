@@ -98,6 +98,7 @@ pub inline fn consume_if(self: *Parser, p: u8) bool {
     return true;
 }
 
+/// Consume all whitespace or eol characters.
 pub fn skip_whitespace_and_lines(self: *Parser) []const u8 {
     const start = self.index;
     while (!self.eof()) {
@@ -110,6 +111,7 @@ pub fn skip_whitespace_and_lines(self: *Parser) []const u8 {
     return self.data[start..self.index];
 }
 
+/// Consume ascii characters until the eol, eof or ~ is encountered.
 pub fn readUntilEol(self: *Parser) []const u8 {
     const start = self.index;
     var last_character = start;
@@ -129,6 +131,7 @@ pub fn readUntilEol(self: *Parser) []const u8 {
     return self.data[start..last_character];
 }
 
+/// Return true if more characters can be read.
 pub inline fn eof(self: *Parser) bool {
     return self.index >= self.limit or self.index >= self.data.len;
 }
@@ -145,14 +148,6 @@ fn is_whitespace_or_eol(c: u8) bool {
     return c == ' ' or c == '\n' or c == '\r' or c == '\t' or c == 0;
 }
 
-pub fn readLang(t: *Parser) error{InvalidLanguage}!Lang {
-    const lang = Lang.parseCode(t.readField());
-    if (lang == .unknown) {
-        return error.InvalidLanguage;
-    }
-    return lang;
-}
-
 /// Read a slice of a bytes from the source data, ending in a newline, tab, pipe, or zero.
 pub fn readField(t: *Parser) []const u8 {
     const start = t.index;
@@ -166,14 +161,26 @@ pub fn readField(t: *Parser) []const u8 {
     }
 }
 
+/// Read a field and attempt to interpret it as a `Lang` enum tag.
+pub fn readLang(t: *Parser) error{InvalidLanguage}!Lang {
+    const lang = Lang.parseCode(t.readField());
+    if (lang == .unknown) {
+        return error.InvalidLanguage;
+    }
+    return lang;
+}
+
+/// Read a field and attempt to interpret it as a `Parsing` string.
 pub inline fn readPos(t: *Parser) Parsing {
     return parse_pos(t.readField());
 }
 
+/// Read a field and attempt to interpret it as an article representing a gendedr.
 pub inline fn readArticle(t: *Parser) error{InvalidGender}!Gender {
     return Gender.parse(t.readField());
 }
 
+/// Read numbers from the text stream.
 pub inline fn readStrongs(
     t: *Parser,
     allocator: Allocator,
@@ -182,7 +189,7 @@ pub inline fn readStrongs(
     try t.readU16s(allocator, numbers);
 }
 
-pub inline fn readU16s(
+pub fn readU16s(
     self: *Parser,
     allocator: Allocator,
     numbers: *std.ArrayList(u16),

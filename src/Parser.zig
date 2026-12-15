@@ -1,4 +1,10 @@
-/// Read fields from a text based data file.
+//! Read characters or fields from a text based data file
+//! while tracking the current line and column the next
+//! token will be read from.
+
+/// Read characters or fields from a text based data file
+/// while tracking the current line and column the next
+/// token will be read from.
 pub const Parser = @This();
 
 data: []const u8,
@@ -19,7 +25,9 @@ pub fn init(d: []const u8) Parser {
     };
 }
 
-/// Read next ascii character from text data. See also `nextUnicode()`.
+/// Read next ascii character from text data. Use only if the
+/// content is guaranteed or expected to be ascii. See also
+/// `nextUnicode()`.
 pub inline fn next(self: *Parser) u8 {
     if (self.eof()) {
         return 0;
@@ -37,7 +45,10 @@ pub inline fn next(self: *Parser) u8 {
     return c;
 }
 
-/// Read next unicode character from the text data. See also 'next()`.
+/// Read next unicode character from the text data. This ensures
+/// only complete characters are read and the `line` (row) count
+/// correctly represents a would be cursor position in the
+/// text file. See also 'next()` for ascii only files.
 pub inline fn nextUnicode(self: *Parser) error{InvalidUtf8}!u21 {
     if (self.eof()) {
         return 0;

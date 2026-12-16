@@ -103,10 +103,10 @@ pub const Book = enum(u16) {
     susannah_th,
 
     pub fn from_u16(value: u16) !Book {
-        if (value > @intFromEnum(Book.susannah_th)) {
+        if (value > @backingInt(Book.susannah_th)) {
             return error.InvalidBook;
         }
-        return @enumFromInt(value);
+        return @fromBackingInt(@intCast(value));
     }
 
     /// Map a standard book name or abbreviation into a book enum.
@@ -124,9 +124,9 @@ pub const Book = enum(u16) {
 
     /// Return an English description of the book.
     pub fn info(self: Book) *const BookInfo {
-        const index = @intFromEnum(self);
+        const index = @backingInt(self);
         if (index < NAMES.len) {
-            return &NAMES[@intFromEnum(self)];
+            return &NAMES[@backingInt(self)];
         }
         std.log.err("Book.info({d}) is an invalid book number.\n", .{index});
         @panic("Book Enum contains invalid module id");
@@ -138,6 +138,9 @@ pub const Book = enum(u16) {
         try expectEqual(.revelation, Book.parse("Revelation"));
         try expectEqual(.first_corinthians, Book.parse("1cor"));
         try expectEqual(.first_corinthians, Book.parse("1 Corinthians"));
+        try expectEqual(.first_corinthians, Book.parse("first Corinthians"));
+        try expectEqual(.epistle_of_jeremiah, Book.parse("epistle_of_jeremiah"));
+        try expectEqual(.epistle_of_jeremiah, Book.parse("Epistle Of Jeremiah"));
         try expectEqual(.unknown, Book.parse("Startrek"));
     }
 
@@ -212,37 +215,87 @@ pub const NAMES = [_]BookInfo{
         .value = .ruth,
     },
     .{
-        .names = &.{ "1 samuel", "1samuel", "1sam", "1sm", "1sa" },
+        .names = &.{
+            "1 samuel",
+            "1samuel",
+            "1sam",
+            "1sm",
+            "1sa",
+            "first_samuel",
+            "first samuel",
+        },
         .english = "1 Samuel",
         .english_short = "1Sam",
         .value = .first_samuel,
     },
     .{
-        .names = &.{ "2 samuel", "2samuel", "2sam", "2sm", "2sa" },
+        .names = &.{
+            "2 samuel",
+            "2samuel",
+            "2sam",
+            "2sm",
+            "2sa",
+            "second_samuel",
+            "second_samuel",
+        },
         .english = "2 Samuel",
         .english_short = "1Sam",
         .value = .second_samuel,
     },
     .{
-        .names = &.{ "1 kings", "1kings", "1king", "1ki", "1kin", "1kgs" },
+        .names = &.{
+            "1 kings",
+            "1kings",
+            "1king",
+            "1ki",
+            "1kin",
+            "1kgs",
+            "first_kings",
+            "first kings",
+        },
         .english = "1 Kings",
         .english_short = "1Ki",
         .value = .first_kings,
     },
     .{
-        .names = &.{ "2 kings", "2kings", "2king", "2ki", "2kin", "2kgs" },
+        .names = &.{
+            "2 kings",
+            "2kings",
+            "2king",
+            "2ki",
+            "2kin",
+            "2kgs",
+            "second_kings",
+            "second kings",
+        },
         .english = "2 Kings",
         .english_short = "2Ki",
         .value = .second_kings,
     },
     .{
-        .names = &.{ "1 chronicles", "1chronicles", "1ch", "1chr", "1chron" },
+        .names = &.{
+            "1 chronicles",
+            "1chronicles",
+            "1ch",
+            "1chr",
+            "1chron",
+            "first_chronicles",
+            "first chronicles",
+        },
         .english = "1 Chronicles",
         .english_short = "1Chr",
         .value = .first_chronicles,
     },
     .{
-        .names = &.{ "2 chronicles", "2chronicles", "2ch", "2chr", "2chron" },
+        .names = &.{
+            "2 chronicles",
+            "2chronicles",
+            "2ch",
+            "2chr",
+            "2chron",
+            "second_chronicles",
+            "second chronicles",
+        },
         .english = "2 Chronicles",
         .english_short = "2Chr",
         .value = .second_chronicles,
@@ -290,7 +343,15 @@ pub const NAMES = [_]BookInfo{
         .value = .ecclesiastes,
     },
     .{
-        .names = &.{ "song of solomon", "songofsolomon", "songs", "song", "sos", "cant" },
+        .names = &.{
+            "song of solomon",
+            "songofsolomon",
+            "songs",
+            "song",
+            "sos",
+            "cant",
+            "song_of_solomon",
+        },
         .english = "SongOfSolomon", //TODO: post rust make english
         .english_short = "song",
         .value = .song_of_solomon,
@@ -607,6 +668,7 @@ pub const NAMES = [_]BookInfo{
             "1jhn",
             "1joh",
             "first_john",
+            "first john",
         },
         .english = "1 John",
         .english_short = "1Jn",
@@ -625,6 +687,7 @@ pub const NAMES = [_]BookInfo{
             "2jhn",
             "2joh",
             "second_john",
+            "second john",
         },
         .english = "2 John",
         .english_short = "2Jn",
@@ -643,6 +706,7 @@ pub const NAMES = [_]BookInfo{
             "3joh",
             "3jhn",
             "third_john",
+            "third john",
         },
         .english = "3 John",
         .english_short = "3Jn",
@@ -749,31 +813,62 @@ pub const NAMES = [_]BookInfo{
         .value = .odes,
     },
     .{
-        .names = &.{ "epistleofjeremiah", "eoj", "epistle of jeremiah", "epistle_of_jeremiah" },
+        .names = &.{
+            "epistleofjeremiah",
+            "eoj",
+            "epistle of jeremiah",
+            "epistle_of_jeremiah",
+        },
         .english = "EpistleOfJeremiah", //TODO: post rust make english
         .english_short = "Eoj",
         .value = .epistle_of_jeremiah,
     },
     .{
-        .names = &.{ "firstesdras", "1 esdras", "1esdras", "1es", "first esdras", "first_esdras" },
+        .names = &.{
+            "firstesdras",
+            "1 esdras",
+            "1esdras",
+            "1es",
+            "first esdras",
+            "first_esdras",
+        },
         .english = "1 Esdras",
         .english_short = "1Es",
         .value = .first_esdras,
     },
     .{
-        .names = &.{ "secondesdras", "2 esdras", "2esdras", "2es", "second esdras", "second_esdras" },
+        .names = &.{
+            "secondesdras",
+            "2 esdras",
+            "2esdras",
+            "2es",
+            "second esdras",
+            "second_esdras",
+        },
         .english = "2 Esdras",
         .english_short = "2Es",
         .value = .second_esdras,
     },
     .{
-        .names = &.{ "thirdmaccabees", "3 maccabees", "3maccabees", "third maccabees", "third_maccabees" },
+        .names = &.{
+            "thirdmaccabees",
+            "3 maccabees",
+            "3maccabees",
+            "third maccabees",
+            "third_maccabees",
+        },
         .english = "3 Maccabees",
         .english_short = "3Mac",
         .value = .third_maccabees,
     },
     .{
-        .names = &.{ "fourthmaccabees", "4 maccabees", "4maccabees", "fourth maccabees", "fourth_maccabees" },
+        .names = &.{
+            "fourthmaccabees",
+            "4 maccabees",
+            "4maccabees",
+            "fourth maccabees",
+            "fourth_maccabees",
+        },
         .english = "4 Maccabees",
         .english_short = "4Mac",
         .value = .fourth_maccabees,
@@ -821,7 +916,13 @@ pub const NAMES = [_]BookInfo{
         .value = .third_kings,
     },
     .{
-        .names = &.{ "4 kings", "4kings", "4king", "four kings", "four_kings" },
+        .names = &.{
+            "4 kings",
+            "4kings",
+            "4king",
+            "four kings",
+            "four_kings",
+        },
         .english = "4 Kings",
         .english_short = "4King",
         .value = .fourth_kings,
@@ -833,13 +934,25 @@ pub const NAMES = [_]BookInfo{
         .value = .judith,
     },
     .{
-        .names = &.{ "firstmaccabees", "1 maccabees", "1maccabees", "first macabees", "first_maccabees" },
+        .names = &.{
+            "firstmaccabees",
+            "1 maccabees",
+            "1maccabees",
+            "first macabees",
+            "first_maccabees",
+        },
         .english = "1 Maccabees",
         .english_short = "1Mac",
         .value = .first_maccabees,
     },
     .{
-        .names = &.{ "secondmaccabees", "2 maccabees", "2maccabees", "second maccabees", "second_maccabees" },
+        .names = &.{
+            "secondmaccabees",
+            "2 maccabees",
+            "2maccabees",
+            "second maccabees",
+            "second_maccabees",
+        },
         .english = "2 Maccabees",
         .english_short = "2Mac",
         .value = .second_maccabees,

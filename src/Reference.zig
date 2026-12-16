@@ -13,7 +13,6 @@ book: Book = .unknown,
 /// Which chapter in the book is referenced. Zero indicates no specific chapter.
 chapter: u16 = 0,
 
-
 /// Which verse in the chapter is referenced. Zero indicates no specific chapter.
 verse: u16 = 0,
 
@@ -37,7 +36,7 @@ pub fn eql(self: *const Reference, other: *const Reference) bool {
 }
 
 pub fn format(self: *const Reference, out: *Writer) Writer.Error!void {
-    try out.print("{t}", .{self.book});
+    try out.print("{s}", .{self.book.info().english});
     if (self.chapter != 0 or self.verse != 0) try out.print(" {d}", .{self.chapter});
     if (self.verse != 0) try out.print(":{d}", .{self.verse});
     if (self.word != 0) try out.print(" {d}", .{self.word});
@@ -54,7 +53,7 @@ test "format" {
         .word = 3,
     };
     const out = try std.mem.print(&buffer, "{f}", .{ref});
-    try expectEqualStrings("john 5:4 3 (nestle)", out);
+    try expectEqualStrings("John 5:4 3 (nestle)", out);
 }
 
 pub fn formatLang(self: *const Reference, lang: Lang) struct {
@@ -191,6 +190,38 @@ test parse {
     try expectEqual(1, word.chapter);
     try expectEqual(2, word.verse);
     try expectEqual(3, word.word);
+
+    const gpa = std.testing.allocator;
+
+    const references = [_]Reference{
+        .{ .module = .unknown, .book = .john, .chapter = 12, .verse = 34 },
+        .{ .module = .unknown, .book = .first_john, .chapter = 2, .verse = 3 },
+        .{ .module = .unknown, .book = .hebrews, .chapter = 2, .verse = 0 },
+        .{ .module = .unknown, .book = .james, .chapter = 0, .verse = 0 },
+        .{ .module = .unknown, .book = .first_thessalonians, .chapter = 9, .verse = 8 },
+        .{ .module = .unknown, .book = .first_kings, .chapter = 10, .verse = 20 },
+        .{ .module = .unknown, .book = .song_of_solomon, .chapter = 10, .verse = 20 },
+        .{ .module = .unknown, .book = .psalms_of_solomon, .chapter = 10, .verse = 20 },
+    };
+
+    var out = std.Io.Writer.Allocating.init(gpa);
+    defer out.deinit();
+    for (references) |reference| {
+        defer out.clearRetainingCapacity();
+        try reference.format(&out.writer);
+        const p = try Reference.parse(out.written());
+        try std.testing.expectEqualDeep(reference, p);
+    }
+
+    const first = try Reference.parse("First John 1:2");
+    try expectEqual(.first_john, first.book);
+    try expectEqual(1, first.chapter);
+    try expectEqual(2, first.verse);
+
+    const of = try Reference.parse("Psalms of Solomon 31:3");
+    try expectEqual(.psalms_of_solomon, of.book);
+    try expectEqual(31, of.chapter);
+    try expectEqual(3, of.verse);
 }
 
 /// Read a bible reference, i.e. "Acts 7:40", "1 John 2:4"
@@ -213,6 +244,23 @@ pub inline fn readReference(t: *Parser) error{InvalidReference}!Reference {
     while (true) {
         if (c == '\n' or c == '\t' or c == ' ' or c == '|' or c == 0 or c == '#' or c == ',' or c == '.' or (c >= '0' and c <= '9')) {
             end = t.index;
+            if (c == ' ') {
+                if (std.ascii.eqlIgnoreCase("first", t.data[start..end]) or
+                    std.ascii.eqlIgnoreCase("second", t.data[start..end]) or
+                    std.ascii.eqlIgnoreCase("third", t.data[start..end]) or
+                    std.ascii.eqlIgnoreCase("fourth", t.data[start..end]) or
+                    std.ascii.eqlIgnoreCase("song", t.data[start..end]) or
+                    std.ascii.eqlIgnoreCase("song of", t.data[start..end]) or
+                    std.ascii.eqlIgnoreCase("psalms", t.data[start..end]) or
+                    std.ascii.eqlIgnoreCase("psalms of", t.data[start..end]) or
+                    std.ascii.eqlIgnoreCase("epistle of", t.data[start..end]) or
+                    std.ascii.eqlIgnoreCase("epistle", t.data[start..end]))
+                {
+                    _ = t.next();
+                    c = t.peek();
+                    continue;
+                }
+            }
             reference.book = Book.parse(t.data[start..end]);
             break;
         }
